@@ -125,6 +125,54 @@ class WeatherService extends ChangeNotifier {
     return [];
   }
 
+  // Get the past 7 days
+  Future<List<WeatherData>> getHistoricalWeather(
+      double latitude, double longitude) async {
+    final String cacheKey = 'history_${latitude}_${longitude}';
+
+    try {
+      final url = 'https://api.open-meteo.com/v1/forecast?'
+          'latitude=$latitude&'
+          'longitude=$longitude&'
+          'daily=temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code&'
+          'timezone=Asia/Manila&'
+          'past_days=7'; // last 7 days
+
+      final response = await http.get(Uri.parse(url));
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        final daily = data['daily'];
+
+        List<WeatherData> history = [];
+
+        for (int i = 0; i < daily['time'].length; i++) {
+          history.add(WeatherData(
+            temperature: (daily['temperature_2m_max'][i] ?? 0).toDouble(),
+            humidity: 70.0, // forecast past_days does not provide humidity
+            rainfall: (daily['precipitation_sum'][i] ?? 0).toDouble(),
+            windSpeed: 0.0, // no wind speed in daily past_days
+            windDirection: 0.0,
+            weatherDescription:
+                _getWeatherDescription(daily['weather_code'][i]),
+            weatherCode: daily['weather_code'][i] ?? 0,
+            timestamp: DateTime.parse(daily['time'][i]),
+          ));
+        }
+
+        _forecastCache[cacheKey] = history;
+        notifyListeners();
+        return history;
+      } else {
+        print('Error: ${response.body}');
+      }
+    } catch (e) {
+      print('Error fetching historical weather: ${e.toString()}');
+    }
+
+    return [];
+  }
+
   // Cache weather data in Firestore
   Future<void> _cacheWeatherInFirestore(
       double lat, double lon, WeatherData data) async {

@@ -30,6 +30,7 @@ class _HoverWeatherPopupState extends State<HoverWeatherPopup>
   bool _isHovering = false;
   WeatherData? _weather;
   List<WeatherData>? _forecast;
+  List<WeatherData>? _history;
   bool _isLoading = false;
   Timer? _hideTimer;
 
@@ -113,11 +114,16 @@ class _HoverWeatherPopupState extends State<HoverWeatherPopup>
           widget.property.latitude,
           widget.property.longitude,
         );
+        final history = await weatherService.getHistoricalWeather(
+          widget.property.latitude,
+          widget.property.longitude,
+        );
 
         if (mounted) {
           setState(() {
             _weather = weather;
             _forecast = forecast;
+            _history = history;
             _isLoading = false;
           });
         }
@@ -143,10 +149,12 @@ class _HoverWeatherPopupState extends State<HoverWeatherPopup>
                 property: widget.property,
                 weather: _weather,
                 forecast: _forecast,
+                historical: _history,
                 onViewDetails: () {
-                  _removeOverlay();
+                  _removeOverlay(); // ✅ hide the popup first
                   if (widget.onViewDetails != null) {
-                    widget.onViewDetails!(widget.property);
+                    widget.onViewDetails!(
+                        widget.property); // ✅ pass property to parent callback
                   } else {
                     Navigator.push(
                       context,
@@ -158,7 +166,7 @@ class _HoverWeatherPopupState extends State<HoverWeatherPopup>
                   }
                 },
                 onClose: () {
-                  _removeOverlay();
+                  _removeOverlay(); // ✅ also allows closing from popup itself
                 },
               ),
             ),
