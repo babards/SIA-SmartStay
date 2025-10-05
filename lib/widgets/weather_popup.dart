@@ -22,11 +22,7 @@ class WeatherPopup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      // Wider card so everything fits in one view
-      width: MediaQuery.of(context).size.width * 0.7, // 70% of screen
-      constraints: BoxConstraints(
-        maxWidth: 800, // cap for large screens
-      ),
+      width: 320, // widened a bit
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
@@ -42,7 +38,7 @@ class WeatherPopup extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header
+          // 🔹 Header with property title
           Container(
             padding: EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -56,112 +52,124 @@ class WeatherPopup extends StatelessWidget {
                     property.title,
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 18,
+                      fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
+                  ),
+                ),
+                GestureDetector(
+                  onTap: onClose, // call the callback to remove the overlay
+                  child: Icon(
+                    Icons.close,
+                    color: Colors.white,
+                    size: 20,
                   ),
                 ),
               ],
             ),
           ),
 
-          // Content
+          // 🔹 Content
           Padding(
             padding: EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Property Info
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildInfoRow(
-                        icon: Icons.location_on,
-                        label: 'Location',
-                        value: property.address,
-                        color: Color(0xFF666666),
-                      ),
-                    ),
-                    SizedBox(width: 16),
-                    Expanded(
-                      child: _buildInfoRow(
-                        icon: Icons.attach_money,
-                        label: 'Rent',
-                        value: '₱${property.price.toStringAsFixed(0)}.00',
-                        color: Color(0xFF4CAF50),
-                      ),
-                    ),
-                    SizedBox(width: 16),
-                    Expanded(
-                      child: _buildInfoRow(
-                        icon: Icons.info_outline,
-                        label: 'Status',
-                        value: property.statusDisplayName,
-                        color: property.isAvailable
-                            ? Color(0xFF4CAF50)
-                            : property.isUnderMaintenance
-                                ? Color(0xFFFF9800)
-                                : Color(0xFF9E9E9E),
-                      ),
-                    ),
-                  ],
+                // Location
+                _buildInfoRow(
+                  icon: Icons.location_on,
+                  label: 'Location',
+                  value: property.address,
+                  color: Color(0xFF666666),
+                ),
+                SizedBox(height: 12),
+
+                // Rent
+                _buildInfoRow(
+                  icon: Icons.attach_money,
+                  label: 'Rent',
+                  value: '₱${property.price.toStringAsFixed(0)}.00',
+                  color: Color(0xFF4CAF50),
+                ),
+                SizedBox(height: 12),
+
+                // Status
+                _buildInfoRow(
+                  icon: Icons.info_outline,
+                  label: 'Status',
+                  value: property.statusDisplayName,
+                  color: property.isAvailable
+                      ? Color(0xFF4CAF50)
+                      : property.isUnderMaintenance
+                          ? Color(0xFFFF9800)
+                          : Color(0xFF9E9E9E),
                 ),
 
+                // 🔹 Weather Section
                 if (weather != null) ...[
                   SizedBox(height: 16),
                   Divider(),
                   SizedBox(height: 12),
 
-                  // Current Weather + Details side by side
+                  // Current Weather
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildWeatherIcon(weather!.weatherCode),
-                      SizedBox(width: 16),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${weather!.temperature.toStringAsFixed(0)}°C',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF2196F3),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${weather!.temperature.toStringAsFixed(0)}°C',
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF2196F3),
+                              ),
                             ),
-                          ),
-                          Text(
-                            weather!.weatherDescription,
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: Color(0xFF666666),
+                            Text(
+                              weather!.weatherDescription,
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Color(0xFF666666),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      Spacer(),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildWeatherDetail(
-                            'Humidity',
-                            '${weather!.humidity.toStringAsFixed(0)}%',
-                            Icons.water_drop,
-                          ),
-                          _buildWeatherDetail(
-                            'Wind',
-                            '${weather!.windSpeed.toStringAsFixed(0)} km/h',
-                            Icons.air,
-                          ),
-                          _buildWeatherDetail(
-                            'Rainfall',
-                            '${weather!.rainfall.toStringAsFixed(1)} mm',
-                            Icons.grain,
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ],
                   ),
+                  SizedBox(height: 12),
 
+                  // Weather Details
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildWeatherDetail(
+                          'Humidity',
+                          '${weather!.humidity.toStringAsFixed(0)}%',
+                          Icons.water_drop,
+                        ),
+                      ),
+                      Expanded(
+                        child: _buildWeatherDetail(
+                          'Wind',
+                          '${weather!.windSpeed.toStringAsFixed(0)} km/h',
+                          Icons.air,
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 8),
+
+                  _buildWeatherDetail(
+                    'Rainfall',
+                    '${weather!.rainfall.toStringAsFixed(1)} mm',
+                    Icons.grain,
+                  ),
+
+                  // Forecast Section
                   if (forecast != null && forecast!.isNotEmpty) ...[
                     SizedBox(height: 16),
                     Divider(),
@@ -175,17 +183,16 @@ class WeatherPopup extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: 12),
-
-                    // Forecast in a row
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         for (int i = 0; i < 4 && i < forecast!.length; i++)
-                          Expanded(child: _buildForecastDay(forecast![i], i)),
+                          _buildForecastDay(forecast![i], i),
                       ],
                     ),
                   ],
 
+                  // Historical Section
                   if (historical != null && historical!.isNotEmpty) ...[
                     SizedBox(height: 16),
                     Divider(),
@@ -199,17 +206,17 @@ class WeatherPopup extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: 12),
-
-                    // Historical in a row
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         for (int i = 0; i < 4 && i < historical!.length; i++)
-                          Expanded(child: _buildForecastDay(historical![i], i)),
+                          _buildForecastDay(historical![i], i,
+                              isHistorical: true),
                       ],
                     ),
                   ],
                 ] else ...[
+                  // Loading State
                   SizedBox(height: 16),
                   Divider(),
                   SizedBox(height: 12),
@@ -236,7 +243,7 @@ class WeatherPopup extends StatelessWidget {
 
                 SizedBox(height: 16),
 
-                // View Details Button
+                // 🔹 View Details Button
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
@@ -374,13 +381,23 @@ class WeatherPopup extends StatelessWidget {
     );
   }
 
-  Widget _buildForecastDay(WeatherData dayWeather, int dayIndex) {
+  Widget _buildForecastDay(WeatherData dayWeather, int dayIndex,
+      {bool isHistorical = false}) {
     final dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     final today = DateTime.now();
-    // Calculate the actual day for the forecast (starting from tomorrow)
-    final forecastDate = today.add(Duration(days: dayIndex + 1));
-    final dayName = dayNames[forecastDate.weekday % 7];
-    final dayNumber = forecastDate.day;
+
+    // Determine the correct date
+    DateTime date;
+    if (isHistorical) {
+      // Past days: subtract days from today (most recent past day last)
+      date = today.subtract(Duration(days: 4 - dayIndex)); // oldest → newest
+    } else {
+      // Forecast days: add days from tomorrow
+      date = today.add(Duration(days: dayIndex + 1));
+    }
+
+    final dayName = dayNames[date.weekday % 7];
+    final dayNumber = date.day;
 
     return Expanded(
       child: Column(
@@ -436,19 +453,25 @@ class WeatherPopup extends StatelessWidget {
     if (weatherCode == 3) return Icons.cloud; // Overcast (confirmed from API)
     if (weatherCode == 45 || weatherCode == 48) return Icons.blur_on; // Fog
     if (weatherCode >= 51 && weatherCode <= 57) return Icons.grain; // Drizzle
-    if (weatherCode >= 61 && weatherCode <= 67)
+    if (weatherCode >= 61 && weatherCode <= 67) {
       return Icons.beach_access; // Rain
+    }
     if (weatherCode >= 71 && weatherCode <= 77) return Icons.ac_unit; // Snow
-    if (weatherCode >= 80 && weatherCode <= 82)
+    if (weatherCode >= 80 && weatherCode <= 82) {
       return Icons.beach_access; // Rain Showers (confirmed from API)
-    if (weatherCode >= 85 && weatherCode <= 86)
+    }
+    if (weatherCode >= 85 && weatherCode <= 86) {
       return Icons.ac_unit; // Snow Showers
-    if (weatherCode == 95)
+    }
+    if (weatherCode == 95) {
       return Icons.flash_on; // Thunderstorm (confirmed from API)
-    if (weatherCode == 96)
+    }
+    if (weatherCode == 96) {
       return Icons.flash_on; // Thunderstorm with Slight Hail
-    if (weatherCode == 99)
+    }
+    if (weatherCode == 99) {
       return Icons.flash_on; // Thunderstorm with Heavy Hail
+    }
     return Icons.wb_sunny; // Default to sunny
   }
 
@@ -462,15 +485,19 @@ class WeatherPopup extends StatelessWidget {
     if (weatherCode >= 51 && weatherCode <= 57) return Colors.blue; // Drizzle
     if (weatherCode >= 61 && weatherCode <= 67) return Colors.blue; // Rain
     if (weatherCode >= 71 && weatherCode <= 77) return Colors.lightBlue; // Snow
-    if (weatherCode >= 80 && weatherCode <= 82)
+    if (weatherCode >= 80 && weatherCode <= 82) {
       return Colors.blue; // Rain Showers
-    if (weatherCode >= 85 && weatherCode <= 86)
+    }
+    if (weatherCode >= 85 && weatherCode <= 86) {
       return Colors.lightBlue; // Snow Showers
+    }
     if (weatherCode == 95) return Colors.deepOrange; // Thunderstorm
-    if (weatherCode == 96)
+    if (weatherCode == 96) {
       return Colors.deepOrange; // Thunderstorm with Slight Hail
-    if (weatherCode == 99)
+    }
+    if (weatherCode == 99) {
       return Colors.deepOrange; // Thunderstorm with Heavy Hail
+    }
     return Colors.orange; // Default to orange for sunny weather
   }
 }
